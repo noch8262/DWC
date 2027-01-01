@@ -66,14 +66,14 @@
         .pixel-btn-purple:active { box-shadow: 0 2px 0 #56236b; }
 
         .hud-badge {
-            background: rgba(17, 21, 38, 0.86);
+            background: rgba(17, 21, 38, 0.88);
             border: 2px solid rgba(255, 255, 255, 0.85);
             box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
         }
         .touch-btn {
-            background: rgba(255, 255, 255, 0.2);
-            border: 3px solid rgba(255, 255, 255, 0.78);
-            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.4);
+            background: rgba(255, 255, 255, 0.24);
+            border: 3px solid rgba(255, 255, 255, 0.85);
+            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
             color: #ffffff;
             font-weight: 900;
             display: flex;
@@ -83,9 +83,9 @@
             touch-action: none;
         }
         .touch-btn.pressed {
-            background: rgba(255, 255, 255, 0.46);
+            background: rgba(255, 255, 255, 0.5);
             transform: translateY(3px);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.4);
+            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
         }
     </style>
 </head>
@@ -194,7 +194,7 @@
         </div>
     </div>
 
-    <!-- Shop Modalı (Silahlar + Skinlər) -->
+    <!-- Shop Modalı -->
     <div id="shopModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/75">
         <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-4xl w-full max-h-[92vh] flex flex-col">
             <div class="flex items-center justify-between gap-2 mb-3">
@@ -204,12 +204,10 @@
                 </div>
                 <button id="btnCloseShop" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
             </div>
-
             <div class="flex gap-2 mb-3">
                 <button id="tabWeapons" class="pixel-btn pixel-btn-amber px-3 py-1.5 rounded-lg text-xs">🔫 Silahlar</button>
                 <button id="tabSkins" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-700 cursor-pointer">🎭 Skinlər</button>
             </div>
-
             <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
             <div id="shopFeedback" class="text-xs text-center text-yellow-200 mt-2.5 min-h-[18px]"></div>
         </div>
@@ -223,7 +221,7 @@
                 <button id="btnCloseOnline" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
             </div>
             <p class="text-xs text-slate-300 mb-3">
-                Dostunla eyni otaq kodunu yaz. PeerJS (WebRTC) uzaqdan birbaşa qoşulur; istəsən WebSocket URL də əlavə edə bilərsən.
+                Dostunla eyni otaq kodunu yaz. PeerJS (WebRTC) uzaqdan qoşulur; istəsən WebSocket URL də əlavə et.
             </p>
             <div class="space-y-2.5 text-xs mb-4">
                 <div>
@@ -231,8 +229,8 @@
                     <input id="roomCodeInput" type="text" maxlength="16" value="DWC-CLUB" class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-600 text-white outline-none focus:border-purple-400">
                 </div>
                 <div>
-                    <label class="block text-slate-400 mb-1">WebSocket URL (istəyə bağlı, məs. wss://...)</label>
-                    <input id="wsUrlInput" type="text" placeholder="Boş buraxılsa PeerJS P2P + BroadcastChannel işləyir" class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-600 text-white outline-none focus:border-purple-400">
+                    <label class="block text-slate-400 mb-1">WebSocket URL (istəyə bağlı)</label>
+                    <input id="wsUrlInput" type="text" placeholder="wss://..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-600 text-white outline-none focus:border-purple-400">
                 </div>
             </div>
             <div class="flex gap-2">
@@ -308,7 +306,7 @@
         'use strict';
 
         const TOTAL_LEVELS = 500;
-        const STORAGE_KEY = 'dwc_500_shop_online_p2p_v1';
+        const STORAGE_KEY = 'dwc_500_shop_online_p2p_v2';
         const memoryStorage = {};
 
         function showFallbackError(err) {
@@ -330,4 +328,7 @@
         function writeSave(obj) {
             const s = JSON.stringify(obj);
             memoryStorage[STORAGE_KEY] = s;
-            try { window.localStorage
+            try { window.localStorage.setItem(STORAGE_KEY, s); } catch (_) {}
+        }
+        function clearSave() {
+            del
