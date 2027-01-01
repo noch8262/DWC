@@ -3,332 +3,357 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>DriftWood Club (500 Mərhələ) - Online & Shop</title>
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+    <title>DriftWood Club (500 Mərhələ)</title>
     <style>
-        * {
-            box-sizing: border-box;
-            user-select: none;
-            -webkit-user-select: none;
-            -webkit-tap-highlight-color: transparent;
-        }
-        html, body {
-            margin: 0;
-            padding: 0;
-            width: 100%;
-            height: 100%;
-            overflow: hidden;
-            background-color: #141625;
-            font-family: 'Courier New', Courier, ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-            color: #ffffff;
-        }
-        canvas {
-            display: block;
-            width: 100vw;
-            height: 100vh;
-            image-rendering: pixelated;
-            image-rendering: crisp-edges;
-        }
-        .pixel-card {
-            background: rgba(20, 24, 42, 0.96);
-            border: 4px solid #ffffff;
-            box-shadow: 0 10px 0 rgba(0, 0, 0, 0.55), 0 24px 48px rgba(0, 0, 0, 0.65);
-        }
-        .pixel-btn {
-            background: #2ecc71;
-            border: 3px solid #ffffff;
-            box-shadow: 0 5px 0 #197a42;
-            color: #ffffff;
-            font-weight: 900;
-            letter-spacing: 0.04em;
-            cursor: pointer;
-            transition: transform 0.07s ease, background 0.12s ease;
-            text-shadow: 2px 2px 0 rgba(0, 0, 0, 0.45);
-        }
-        .pixel-btn:hover { background: #38db7c; }
-        .pixel-btn:active { transform: translateY(3px); box-shadow: 0 2px 0 #197a42; }
-
-        .pixel-btn-blue { background: #3b66f5; box-shadow: 0 5px 0 #213ca1; }
-        .pixel-btn-blue:hover { background: #527aff; }
-        .pixel-btn-blue:active { box-shadow: 0 2px 0 #213ca1; }
-
-        .pixel-btn-amber { background: #e67e22; box-shadow: 0 5px 0 #934b0e; }
-        .pixel-btn-amber:hover { background: #f39c12; }
-        .pixel-btn-amber:active { box-shadow: 0 2px 0 #934b0e; }
-
-        .pixel-btn-red { background: #d63031; box-shadow: 0 5px 0 #7f1819; }
-        .pixel-btn-red:hover { background: #ff4757; }
-        .pixel-btn-red:active { box-shadow: 0 2px 0 #7f1819; }
-
-        .pixel-btn-purple { background: #8e44ad; box-shadow: 0 5px 0 #56236b; }
-        .pixel-btn-purple:hover { background: #9b59b6; }
-        .pixel-btn-purple:active { box-shadow: 0 2px 0 #56236b; }
-
-        .hud-badge {
-            background: rgba(17, 21, 38, 0.88);
-            border: 2px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 3px 0 rgba(0, 0, 0, 0.45);
-        }
-        .touch-btn {
-            background: rgba(255, 255, 255, 0.24);
-            border: 3px solid rgba(255, 255, 255, 0.85);
-            box-shadow: 0 5px 0 rgba(0, 0, 0, 0.45);
-            color: #ffffff;
-            font-weight: 900;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            border-radius: 16px;
-            touch-action: none;
-        }
-        .touch-btn.pressed {
-            background: rgba(255, 255, 255, 0.5);
-            transform: translateY(3px);
-            box-shadow: 0 2px 0 rgba(0, 0, 0, 0.45);
-        }
+        * { box-sizing: border-box; user-select: none; -webkit-user-select: none; -webkit-tap-highlight-color: transparent; }
+        html, body { margin: 0; padding: 0; width: 100%; height: 100%; overflow: hidden; background: #141625; font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; color: #fff; }
+        canvas { display: block; width: 100vw; height: 100vh; }
+        .hidden { display: none !important; }
+        .overlay { position: fixed; inset: 0; z-index: 30; display: flex; align-items: center; justify-content: center; padding: 14px; background: rgba(0,0,0,0.55); overflow-y: auto; }
+        .card { width: 100%; max-width: 640px; background: #14182a; border: 3px solid #fff; border-radius: 16px; padding: 18px; box-shadow: 0 10px 0 rgba(0,0,0,0.5); }
+        .btn { border: 2px solid #fff; border-radius: 12px; padding: 11px 14px; font-weight: 800; color: #fff; background: #2ecc71; box-shadow: 0 4px 0 #197a42; cursor: pointer; }
+        .btn:active { transform: translateY(2px); box-shadow: 0 2px 0 #197a42; }
+        .btn-blue { background: #3b66f5; box-shadow: 0 4px 0 #213ca1; }
+        .btn-amber { background: #e67e22; box-shadow: 0 4px 0 #934b0e; }
+        .btn-red { background: #d63031; box-shadow: 0 4px 0 #7f1819; }
+        .btn-purple { background: #8e44ad; box-shadow: 0 4px 0 #56236b; }
+        .grid2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+        .grid4 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; margin-top: 10px; }
+        @media (min-width: 640px) { .grid4 { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+        .hud { position: fixed; top: 8px; left: 8px; right: 8px; z-index: 20; display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px; pointer-events: none; }
+        .hud-group { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+        .hud-group button { pointer-events: auto; }
+        .badge { background: rgba(17,21,38,0.9); border: 2px solid #fff; border-radius: 8px; padding: 6px 10px; font-size: 12px; font-weight: 700; color: #fff; cursor: pointer; }
+        .touch-ui { position: fixed; left: 12px; right: 12px; bottom: 12px; z-index: 20; display: flex; justify-content: space-between; align-items: flex-end; pointer-events: none; }
+        .touch-row { display: flex; gap: 10px; pointer-events: auto; }
+        .tbtn { width: 64px; height: 64px; border-radius: 16px; border: 3px solid #fff; background: rgba(255,255,255,0.25); color: #fff; font-size: 22px; font-weight: 900; touch-action: none; }
+        .tbtn.active { background: rgba(255,255,255,0.55); transform: translateY(2px); }
+        .shop-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 8px; max-height: 55vh; overflow-y: auto; margin-top: 10px; }
+        .item { background: #0f1322; border: 2px solid #475569; border-radius: 12px; padding: 10px; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; font-size: 12px; }
+        input { width: 100%; padding: 10px; border-radius: 10px; border: 2px solid #64748b; background: #0f172a; color: #fff; font-size: 13px; }
+        .row-between { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+        .stats { background: #0f1322; border: 2px solid #334155; border-radius: 12px; padding: 12px; font-size: 13px; line-height: 1.8; margin-top: 10px; }
     </style>
 </head>
 <body>
     <canvas id="gameCanvas"></canvas>
 
-    <!-- Xəta Ekranı -->
-    <div id="errorFallback" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/95">
-        <div class="pixel-card rounded-2xl p-6 max-w-md w-full text-center">
-            <div class="text-3xl mb-3">⚠️</div>
-            <h2 class="text-base sm:text-lg font-black text-rose-400 mb-2">Kiçik Texniki Xəta Baş Verdi</h2>
-            <p id="errorMessageText" class="text-xs text-slate-200 bg-slate-900 border border-slate-700 rounded-xl p-3 mb-4 break-words"></p>
-            <button id="btnReloadSafe" class="pixel-btn rounded-xl w-full py-3 text-sm">Yenidən Başlat</button>
+    <div id="hud" class="hud hidden">
+        <div class="hud-group">
+            <div id="hudLevel" class="badge">Mərhələ: 1/500</div>
+            <div id="hudGold" class="badge" style="color:#fde047">🪙 0</div>
+            <div id="hudWeapon" class="badge" style="color:#6ee7b7">🔫 Tapança</div>
+            <div id="hudOnline" class="badge" style="color:#d8b4fe">🌐 Offline</div>
+        </div>
+        <div class="hud-group">
+            <button id="btnHudShop" class="badge" style="color:#fbbf24">🛒 Shop</button>
+            <button id="btnHudLobby" class="badge">🏠 Lobi</button>
+            <button id="btnHudRestart" class="badge">↻</button>
         </div>
     </div>
 
-    <!-- Üst HUD -->
-    <div id="hud" class="hidden fixed top-0 left-0 right-0 p-2.5 sm:p-4 flex flex-wrap items-center justify-between gap-2 pointer-events-none z-20">
-        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-            <div id="hudLevel" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg">Mərhələ: 1/500</div>
-            <div id="hudBiome" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-sky-300 hidden sm:block">Gündüz Çəmənlik</div>
-            <div id="hudScore" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-yellow-300">🪙 0</div>
-            <div id="hudWeapon" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-emerald-300">🔫 Tapança</div>
-            <div id="hudHearts" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-rose-300">❤️ 1</div>
-            <div id="hudOnline" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-purple-300">🌐 Offline</div>
-        </div>
-        <div class="flex items-center gap-1.5 sm:gap-2 pointer-events-auto">
-            <button id="btnShopHud" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg text-amber-300 hover:bg-slate-700 cursor-pointer">🛒 Shop</button>
-            <button id="btnLobbyHud" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg hover:bg-slate-700 cursor-pointer">🏠 Lobi</button>
-            <button id="btnSelectorHud" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg hover:bg-slate-700 cursor-pointer">🗺️ 1-500</button>
-            <button id="btnMuteHud" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg hover:bg-slate-700 cursor-pointer">🔊</button>
-            <button id="btnRestartHud" class="hud-badge px-2.5 py-1.5 text-[10px] sm:text-xs font-bold rounded-lg hover:bg-slate-700 cursor-pointer">↻</button>
-        </div>
-    </div>
-
-    <!-- Boss HP Paneli -->
-    <div id="bossHud" class="hidden fixed top-16 sm:top-20 left-1/2 -translate-x-1/2 w-[92vw] max-w-md z-20 pointer-events-none">
-        <div class="hud-badge rounded-xl px-3 py-2 border-rose-400">
-            <div class="flex items-center justify-between text-[10px] sm:text-xs font-bold text-rose-200 mb-1.5">
-                <span id="bossNameHud">BOSS</span>
-                <span id="bossHpTextHud">3/3 HP</span>
+    <div id="lobby" class="overlay">
+        <div class="card">
+            <div style="text-align:center">
+                <h1 style="margin:0;color:#fde047;font-size:28px">DriftWood Club</h1>
+                <div style="color:#cbd5e1;font-size:12px;margin-top:4px">500 Mərhələ • Shop (Silah &amp; Skin) • Güclü Bosslar • Otaq Sync</div>
             </div>
-            <div class="w-full h-3.5 bg-slate-900 border-2 border-white rounded overflow-hidden">
-                <div id="bossHpBarFill" class="h-full bg-gradient-to-r from-red-600 via-orange-500 to-yellow-400 transition-all duration-150" style="width:100%"></div>
+            <div class="stats">
+                <div class="row-between"><span>Qızıl:</span><strong id="lobbyGold" style="color:#fde047">🪙 0</strong></div>
+                <div class="row-between"><span>Ən yüksək mərhələ:</span><strong id="lobbyLevel" style="color:#6ee7b7">1/500</strong></div>
+                <div class="row-between"><span>Silah / Skin:</span><strong id="lobbyGear">Tapança / Blokçu</strong></div>
+                <div class="row-between"><span>Otaq:</span><strong id="lobbyRoom" style="color:#d8b4fe">Bağlı deyil</strong></div>
             </div>
+            <button id="btnPlay" class="btn" style="width:100%;margin-top:12px;font-size:17px;padding:14px">▶ Oyna</button>
+            <div class="grid4">
+                <button id="btnOpenShop" class="btn btn-amber">🛒 Shop</button>
+                <button id="btnOpenOnline" class="btn btn-purple">🌐 Online</button>
+                <button id="btnOpenLevels" class="btn btn-blue">🗺️ Mərhələ</button>
+                <button id="btnReset" class="btn btn-red">🗑️ Sıfırla</button>
+            </div>
+            <div id="lobbyMsg" style="text-align:center;color:#fde047;font-size:12px;margin-top:8px;min-height:16px"></div>
         </div>
     </div>
 
-    <!-- Lobi Ekranı -->
-    <div id="lobbyScreen" class="fixed inset-0 z-30 flex items-center justify-center p-3 sm:p-5 bg-black/45 overflow-y-auto">
-        <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-2xl w-full my-auto">
-            <div class="text-center mb-4">
-                <h1 class="text-2xl sm:text-4xl font-black text-yellow-300 tracking-wide" style="text-shadow: 3px 3px 0 #9c4200;">
-                    DriftWood Club
-                </h1>
-                <div class="inline-block mt-1.5 px-2.5 py-0.5 rounded-full bg-rose-900/90 border border-rose-400 text-[10px] sm:text-xs font-black text-rose-200 tracking-wider">
-                    🔥 ÇƏTİN REJİM • SHOP • BOSS • ONLINE
-                </div>
-                <p class="text-[11px] sm:text-xs text-slate-300 mt-1.5">
-                    500 Mərhələ • Silah &amp; Skin Mağazası • Güclənən Düşmənlər • P2P Otaq Multiplayer
-                </p>
+    <div id="shopModal" class="overlay hidden">
+        <div class="card">
+            <div class="row-between">
+                <div><strong style="color:#fde047">🛒 Mağaza</strong> <span id="shopGold" style="color:#6ee7b7;margin-left:8px">🪙 0</span></div>
+                <button id="btnCloseShop" class="badge">✕</button>
             </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3 mb-4">
-                <div class="bg-slate-900/85 border-2 border-slate-500 rounded-xl p-3 flex flex-col items-center justify-center">
-                    <canvas id="lobbyPreviewCanvas" width="140" height="104" class="rounded-lg bg-slate-950/70 border border-slate-700 mb-2"></canvas>
-                    <div id="lobbySkinName" class="text-xs sm:text-sm font-black text-emerald-300">Blokçu</div>
-                    <div id="lobbyWeaponPerk" class="text-[10px] sm:text-xs text-slate-300 text-center mt-0.5">Silah: Tapança</div>
-                </div>
-                <div class="bg-slate-900/85 border-2 border-slate-500 rounded-xl p-3.5 flex flex-col justify-between text-xs">
-                    <div class="flex items-center justify-between py-1 border-b border-slate-700/80">
-                        <span class="text-slate-400">Qızıl:</span>
-                        <span id="lobbyGold" class="font-black text-yellow-300">🪙 0</span>
-                    </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-700/80">
-                        <span class="text-slate-400">Ən yüksək mərhələ:</span>
-                        <span id="lobbyHighest" class="font-black text-emerald-300">1/500</span>
-                    </div>
-                    <div class="flex items-center justify-between py-1 border-b border-slate-700/80">
-                        <span class="text-slate-400">Məğlub Boss:</span>
-                        <span id="lobbyBosses" class="font-black text-rose-300">👑 0/50</span>
-                    </div>
-                    <div class="flex items-center justify-between py-1">
-                        <span class="text-slate-400">Online Otaq:</span>
-                        <span id="lobbyRoomStatus" class="font-black text-purple-300">Bağlı deyil</span>
-                    </div>
-                </div>
+            <div class="grid2">
+                <button id="tabWeapons" class="btn btn-amber">🔫 Silahlar</button>
+                <button id="tabSkins" class="btn btn-blue">🎭 Skinlər</button>
             </div>
-
-            <button id="btnPlayLobby" class="pixel-btn rounded-xl w-full py-3.5 text-base sm:text-lg mb-3">
-                ▶ Oyna
-            </button>
-
-            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 mb-3">
-                <button id="btnOpenShop" class="pixel-btn pixel-btn-amber rounded-xl py-3 px-2 text-xs">🛒 Shop</button>
-                <button id="btnOpenOnline" class="pixel-btn pixel-btn-purple rounded-xl py-3 px-2 text-xs">🌐 Online</button>
-                <button id="btnOpenLevels" class="pixel-btn pixel-btn-blue rounded-xl py-3 px-2 text-xs">🗺️ 1-500</button>
-                <button id="btnOpenBosses" class="pixel-btn pixel-btn-red rounded-xl py-3 px-2 text-xs">👑 Bosslar</button>
-            </div>
-
-            <div class="flex items-center justify-between gap-2 pt-2 border-t border-slate-700">
-                <button id="btnMuteLobby" class="hud-badge px-3 py-2 rounded-lg text-xs font-bold hover:bg-slate-700 cursor-pointer">🔊 Səs: Açıq</button>
-                <button id="btnResetProgress" class="hud-badge px-3 py-2 rounded-lg text-xs font-bold text-rose-300 hover:bg-rose-900/60 cursor-pointer">🗑️ Sıfırla</button>
-            </div>
-            <div id="lobbyNotice" class="text-[11px] text-center text-yellow-200 mt-2 min-h-[16px]"></div>
+            <div id="shopGrid" class="shop-grid"></div>
+            <div id="shopMsg" style="text-align:center;color:#fde047;font-size:12px;margin-top:8px;min-height:16px"></div>
         </div>
     </div>
 
-    <!-- Shop Modalı -->
-    <div id="shopModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/75">
-        <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-4xl w-full max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <div>
-                    <h2 class="text-base sm:text-lg font-black text-yellow-300">🛒 Mağaza (Silah &amp; Skin)</h2>
-                    <div id="shopGold" class="text-xs font-bold text-emerald-300">Qızılın: 🪙 0</div>
-                </div>
-                <button id="btnCloseShop" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
+    <div id="onlineModal" class="overlay hidden">
+        <div class="card">
+            <div class="row-between">
+                <strong style="color:#d8b4fe">🌐 Online Otaq</strong>
+                <button id="btnCloseOnline" class="badge">✕</button>
             </div>
-            <div class="flex gap-2 mb-3">
-                <button id="tabWeapons" class="pixel-btn pixel-btn-amber px-3 py-1.5 rounded-lg text-xs">🔫 Silahlar</button>
-                <button id="tabSkins" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-slate-700 cursor-pointer">🎭 Skinlər</button>
+            <p style="color:#cbd5e1;font-size:12px">Eyni otaq kodu ilə digər tab/cihazla sinxronlaşdır (BroadcastChannel + WebSocket).</p>
+            <label style="font-size:12px;color:#94a3b8">Otaq Kodu</label>
+            <input id="roomInput" value="DWC-CLUB" maxlength="16" style="margin:4px 0 10px">
+            <label style="font-size:12px;color:#94a3b8">WebSocket URL (istəyə bağlı)</label>
+            <input id="wsInput" placeholder="wss://..." style="margin:4px 0 12px">
+            <div class="grid2">
+                <button id="btnConnect" class="btn btn-purple">Qoşul</button>
+                <button id="btnDisconnect" class="btn btn-red">Ayır</button>
             </div>
-            <div id="shopGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 overflow-y-auto pr-1 flex-1"></div>
-            <div id="shopFeedback" class="text-xs text-center text-yellow-200 mt-2.5 min-h-[18px]"></div>
+            <div id="onlineMsg" style="text-align:center;color:#e9d5ff;font-size:12px;margin-top:8px;min-height:16px"></div>
         </div>
     </div>
 
-    <!-- Online Otaq Modalı -->
-    <div id="onlineModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/75">
-        <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-lg w-full">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h2 class="text-base sm:text-lg font-black text-purple-300">🌐 Online Otaq (P2P)</h2>
-                <button id="btnCloseOnline" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
+    <div id="levelModal" class="overlay hidden">
+        <div class="card">
+            <div class="row-between">
+                <strong style="color:#fde047">🗺️ Mərhələ Seç (1-500)</strong>
+                <button id="btnCloseLevels" class="badge">✕</button>
             </div>
-            <p class="text-xs text-slate-300 mb-3">
-                Dostunla eyni otaq kodunu yaz. PeerJS (WebRTC) uzaqdan qoşulur; istəsən WebSocket URL də əlavə et.
-            </p>
-            <div class="space-y-2.5 text-xs mb-4">
-                <div>
-                    <label class="block text-slate-400 mb-1">Otaq Kodu</label>
-                    <input id="roomCodeInput" type="text" maxlength="16" value="DWC-CLUB" class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-600 text-white outline-none focus:border-purple-400">
-                </div>
-                <div>
-                    <label class="block text-slate-400 mb-1">WebSocket URL (istəyə bağlı)</label>
-                    <input id="wsUrlInput" type="text" placeholder="wss://..." class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-600 text-white outline-none focus:border-purple-400">
-                </div>
-            </div>
-            <div class="flex gap-2">
-                <button id="btnConnectRoom" class="pixel-btn pixel-btn-purple flex-1 py-2.5 rounded-xl text-xs">Otağa Qoşul</button>
-                <button id="btnDisconnectRoom" class="hud-badge px-4 py-2.5 rounded-xl text-xs font-bold hover:bg-slate-700 cursor-pointer">Ayır</button>
-            </div>
-            <div id="onlineFeedback" class="text-xs text-center text-purple-200 mt-3 min-h-[18px]"></div>
+            <div id="levelGrid" class="shop-grid" style="grid-template-columns:repeat(auto-fill,minmax(56px,1fr))"></div>
         </div>
     </div>
 
-    <!-- Mərhələ Seçici Modalı -->
-    <div id="levelModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/75">
-        <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-3xl w-full max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h2 class="text-base sm:text-lg font-black text-yellow-300">🗺️ Mərhələ Seç (1-500)</h2>
-                <button id="btnCloseLevels" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
-            </div>
-            <div class="flex items-center gap-2 mb-3">
-                <input id="levelJumpInput" type="number" min="1" max="500" placeholder="1 - 500" class="w-full px-3 py-2 rounded-lg bg-slate-900 border-2 border-slate-500 text-white text-xs outline-none focus:border-yellow-300">
-                <button id="btnLevelJump" class="pixel-btn px-4 py-2 rounded-lg text-xs whitespace-nowrap">Get</button>
-            </div>
-            <div id="levelTabs" class="flex flex-wrap gap-1.5 mb-3"></div>
-            <div id="levelGrid" class="grid grid-cols-5 sm:grid-cols-10 gap-1.5 overflow-y-auto pr-1 flex-1 min-h-[200px]"></div>
+    <div id="completeModal" class="overlay hidden">
+        <div class="card" style="text-align:center;max-width:380px">
+            <h2 style="margin:0 0 8px;color:#6ee7b7">Mərhələ Keçildi!</h2>
+            <p id="completeText" style="font-size:13px;color:#e2e8f0"></p>
+            <button id="btnNextLevel" class="btn" style="width:100%;margin-bottom:8px">Növbəti Mərhələ</button>
+            <button id="btnCompleteLobby" class="btn btn-blue" style="width:100%">🏠 Lobi</button>
         </div>
     </div>
 
-    <!-- Boss Arena Modalı -->
-    <div id="bossModal" class="hidden fixed inset-0 z-40 flex items-center justify-center p-3 sm:p-5 bg-black/75">
-        <div class="pixel-card rounded-2xl p-4 sm:p-6 max-w-2xl w-full max-h-[92vh] flex flex-col">
-            <div class="flex items-center justify-between gap-2 mb-3">
-                <h2 class="text-base sm:text-lg font-black text-rose-400">👑 Boss Arena (10, 20... 500)</h2>
-                <button id="btnCloseBosses" class="hud-badge px-3 py-1.5 rounded-lg text-xs font-bold hover:bg-rose-700 cursor-pointer">✕</button>
-            </div>
-            <div id="bossGrid" class="grid grid-cols-4 sm:grid-cols-5 gap-2 overflow-y-auto pr-1 flex-1 min-h-[200px]"></div>
+    <div id="touchUi" class="touch-ui hidden">
+        <div class="touch-row">
+            <button id="tLeft" class="tbtn">◀</button>
+            <button id="tRight" class="tbtn">▶</button>
         </div>
-    </div>
-
-    <!-- Mərhələ Keçid Ekranı -->
-    <div id="levelCompleteModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/60">
-        <div class="pixel-card rounded-2xl p-6 max-w-sm w-full text-center">
-            <h2 class="text-xl font-black text-emerald-400 mb-3">MƏRHƏLƏ KEÇİLDİ!</h2>
-            <p id="levelCompleteStats" class="text-xs text-slate-200 leading-relaxed mb-5"></p>
-            <button id="btnNextLevel" class="pixel-btn rounded-xl w-full py-3 text-sm mb-2.5">Növbəti Mərhələ</button>
-            <button id="btnReplayLevel" class="pixel-btn pixel-btn-blue rounded-xl w-full py-2.5 text-xs mb-2.5">Yenidən Oyna</button>
-            <button id="btnCompleteToLobby" class="hud-badge rounded-xl w-full py-2.5 text-xs font-bold hover:bg-slate-700 cursor-pointer">🏠 Lobiyə Qayıt</button>
-        </div>
-    </div>
-
-    <!-- Qələbə Ekranı -->
-    <div id="victoryModal" class="hidden fixed inset-0 z-30 flex items-center justify-center p-4 bg-black/65">
-        <div class="pixel-card rounded-2xl p-6 max-w-md w-full text-center">
-            <div class="text-4xl mb-3">🏆</div>
-            <h2 class="text-lg font-black text-yellow-300 mb-3">500 Mərhələ Tamamlandı!</h2>
-            <p id="victoryStats" class="text-xs text-slate-200 leading-relaxed mb-5"></p>
-            <button id="btnVictoryLobby" class="pixel-btn rounded-xl w-full py-3 text-sm">🏠 Lobiyə Qayıt</button>
-        </div>
-    </div>
-
-    <!-- Mobil Toxunma İdarəetməsi -->
-    <div id="touchControls" class="hidden fixed bottom-3 left-3 right-3 flex items-end justify-between pointer-events-none z-20">
-        <div class="flex gap-2.5 pointer-events-auto">
-            <button id="touchLeft" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 text-2xl" aria-label="Sol">◀</button>
-            <button id="touchRight" class="touch-btn w-16 h-16 sm:w-20 sm:h-20 text-2xl" aria-label="Sağ">▶</button>
-        </div>
-        <div class="flex items-end gap-2.5 pointer-events-auto">
-            <button id="touchShoot" class="touch-btn w-14 h-14 sm:w-16 sm:h-16 text-lg bg-amber-500/45 border-amber-200" aria-label="Atəş">🔫</button>
-            <button id="touchJump" class="touch-btn w-20 h-20 sm:w-24 sm:h-24 text-xl bg-emerald-500/45 border-emerald-200" aria-label="Tullan">▲</button>
+        <div class="touch-row">
+            <button id="tShoot" class="tbtn" style="background:rgba(230,126,34,0.45)">🔫</button>
+            <button id="tJump" class="tbtn" style="background:rgba(46,204,113,0.45)">▲</button>
         </div>
     </div>
 
     <script>
     (function () {
-        'use strict';
+        const TOTAL = 500;
+        const KEY = 'dwc_clean_save_v1';
+        const WEAPONS = [
+            { id: 'pistol', name: 'Tapança', price: 0, dmg: 1, cd: 0.24, spd: 650, color: '#fde047' },
+            { id: 'smg', name: 'SMG', price: 200, dmg: 1, cd: 0.11, spd: 760, color: '#38bdf8' },
+            { id: 'shotgun', name: 'Shotgun', price: 450, dmg: 2, cd: 0.45, spd: 640, color: '#fb923c' },
+            { id: 'rifle', name: 'Rifle', price: 850, dmg: 3, cd: 0.13, spd: 880, color: '#f43f5e' }
+        ];
+        const SKINS = [
+            { id: 'blok', name: 'Blokçu', price: 0, body: '#2ecc71', hat: '#15803d' },
+            { id: 'neon', name: 'Neon', price: 180, body: '#00f5d4', hat: '#0284c7' },
+            { id: 'fire', name: 'Alovlu', price: 400, body: '#ff595e', hat: '#facc15' },
+            { id: 'cyber', name: 'Kiber', price: 750, body: '#a855f7', hat: '#f472b6' }
+        ];
 
-        const TOTAL_LEVELS = 500;
-        const STORAGE_KEY = 'dwc_500_shop_online_p2p_v2';
-        const memoryStorage = {};
+        let save = { gold: 0, maxLevel: 1, ownedW: ['pistol'], w: 'pistol', ownedS: ['blok'], s: 'blok', room: 'DWC-CLUB', ws: '' };
+        try {
+            const raw = localStorage.getItem(KEY);
+            if (raw) save = Object.assign(save, JSON.parse(raw));
+        } catch (_) {}
+        function persist() { try { localStorage.setItem(KEY, JSON.stringify(save)); } catch (_) {} }
 
-        function showFallbackError(err) {
-            try {
-                document.getElementById('errorMessageText').textContent = (err && (err.message || String(err))) || 'Naməlum xəta';
-                document.getElementById('errorFallback').classList.remove('hidden');
-            } catch (_) {}
-        }
-        window.addEventListener('error', (e) => showFallbackError(e.error || e.message));
-        window.addEventListener('unhandledrejection', (e) => showFallbackError(e.reason));
+        const curW = () => WEAPONS.find(x => x.id === save.w) || WEAPONS[0];
+        const curS = () => SKINS.find(x => x.id === save.s) || SKINS[0];
 
-        function readSave() {
-            try {
-                const raw = window.localStorage.getItem(STORAGE_KEY);
-                if (raw) return JSON.parse(raw);
-            } catch (_) {}
-            return memoryStorage[STORAGE_KEY] ? JSON.parse(memoryStorage[STORAGE_KEY]) : null;
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        let W = innerWidth, H = innerHeight;
+        function onResize() {
+            const dpr = Math.min(devicePixelRatio || 1, 2);
+            W = innerWidth; H = innerHeight;
+            canvas.width = Math.floor(W * dpr); canvas.height = Math.floor(H * dpr);
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
         }
-        function writeSave(obj) {
-            const s = JSON.stringify(obj);
-            memoryStorage[STORAGE_KEY] = s;
-            try { window.localStorage.setItem(STORAGE_KEY, s); } catch (_) {}
+        addEventListener('resize', onResize);
+        onResize();
+
+        let mode = 'lobby', level = 1, world = null, camX = 0, last = performance.now(), t = 0;
+        const player = { x: 40, y: 300, w: 28, h: 34, vx: 0, vy: 0, dir: 1, jumps: 2, cd: 0, inv: 0 };
+        const input = { left: false, right: false, jump: false, shoot: false };
+        let jumpBuf = 0;
+
+        // Online sync
+        let bc = null, ws = null, lastSend = 0;
+        const peers = new Map();
+        const myId = 'u_' + Math.random().toString(36).slice(2, 7);
+        function disconnectRoom() {
+            if (bc) { try { bc.close(); } catch (_) {} bc = null; }
+            if (ws) { try { ws.close(); } catch (_) {} ws = null; }
+            peers.clear();
+            updateRoomBadge(false);
         }
-        function clearSave() {
-            del
+        function updateRoomBadge(active) {
+            const txt = active ? '🌐 ' + save.room : '🌐 Offline';
+            document.getElementById('hudOnline').textContent = txt;
+            document.getElementById('lobbyRoom').textContent = active ? save.room : 'Bağlı deyil';
+        }
+        function connectRoom(code, url) {
+            disconnectRoom();
+            save.room = (code || 'DWC-CLUB').trim().toUpperCase().slice(0, 16) || 'DWC-CLUB';
+            save.ws = (url || '').trim();
+            persist();
+            if ('BroadcastChannel' in window) {
+                bc = new BroadcastChannel('dwc_' + save.room);
+                bc.onmessage = (e) => {
+                    const m = e.data;
+                    if (!m || m.id === myId) return;
+                    peers.set(m.id, { x: m.x, y: m.y, level: m.level, ts: Date.now() });
+                };
+            }
+            if (save.ws) {
+                try {
+                    ws = new WebSocket(save.ws);
+                    ws.onmessage = (e) => {
+                        try {
+                            const m = JSON.parse(e.data);
+                            if (m && m.id !== myId) peers.set(m.id, { x: m.x, y: m.y, level: m.level, ts: Date.now() });
+                        } catch (_) {}
+                    };
+                } catch (_) {}
+            }
+            updateRoomBadge(true);
+        }
+
+        function rng(seed) {
+            let s = seed >>> 0;
+            return () => { s = (s * 1664525 + 1013904223) >>> 0; return s / 4294967296; };
+        }
+
+        function makeLevel(lvl) {
+            const r = rng(lvl * 9973 + 17);
+            const isBoss = lvl % 10 === 0;
+            const plats = [{ x: -80, y: 420, w: 320, h: 260 }];
+            const coins = [], enemies = [], bullets = [];
+            let x = 240, y = 420;
+            const count = isBoss ? 6 : 9;
+            for (let i = 0; i < count; i++) {
+                const gap = 50 + r() * 55;
+                const pw = 110 + r() * 90;
+                y = Math.max(250, Math.min(450, y + (r() - 0.5) * 120));
+                x += gap;
+                plats.push({ x, y, w: pw, h: 260 });
+                coins.push({ x: x + pw * 0.5, y: y - 34, taken: false });
+                if (r() < 0.7) {
+                    const hp = 1 + Math.floor(lvl / 12);
+                    enemies.push({ x: x + 20, y: y - 28, w: 28, h: 28, vx: (r() < 0.5 ? -1 : 1) * (60 + Math.min(120, lvl * 0.3)), minX: x + 4, maxX: x + pw - 32, hp, alive: true });
+                }
+                x += pw;
+            }
+            const endX = x + 120;
+            plats.push({ x: endX - 40, y: 420, w: 280, h: 260 });
+            const boss = isBoss ? { name: 'Boss Lv.' + lvl, x: endX + 10, y: 342, w: 72, h: 78, vx: -85, hp: 5 + Math.floor(lvl / 10) * 2, maxHp: 5 + Math.floor(lvl / 10) * 2, cd: 1.6, alive: true, color: ['#e11d48','#0ea5e9','#f59e0b','#a855f7'][Math.floor(lvl / 10) % 4] } : null;
+            const portal = { x: endX + 110, y: 356, w: 40, h: 64, open: !isBoss };
+            return { lvl, plats, coins, enemies, bullets, boss, portal };
+        }
+
+        function showModal(id) {
+            ['lobby','shopModal','onlineModal','levelModal','completeModal'].forEach(x => document.getElementById(x).classList.add('hidden'));
+            if (id) document.getElementById(id).classList.remove('hidden');
+        }
+
+        function refreshHud() {
+            document.getElementById('hudLevel').textContent = `Mərhələ: ${level}/${TOTAL}`;
+            document.getElementById('hudGold').textContent = `🪙 ${save.gold}`;
+            document.getElementById('hudWeapon').textContent = `🔫 ${curW().name}`;
+            document.getElementById('lobbyGold').textContent = `🪙 ${save.gold}`;
+            document.getElementById('lobbyLevel').textContent = `${save.maxLevel}/${TOTAL}`;
+            document.getElementById('lobbyGear').textContent = `${curW().name} / ${curS().name}`;
+        }
+
+        function startLevel(lvl) {
+            level = Math.max(1, Math.min(TOTAL, lvl));
+            world = makeLevel(level);
+            player.x = 40; player.y = world.plats[0].y - player.h;
+            player.vx = 0; player.vy = 0; player.jumps = 2; player.cd = 0; player.inv = 0.7;
+            camX = 0; mode = 'play';
+            showModal(null);
+            document.getElementById('hud').classList.remove('hidden');
+            document.getElementById('touchUi').classList.remove('hidden');
+            refreshHud();
+        }
+
+        function hit(a, b) { return a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y; }
+
+        function shoot() {
+            const w = curW();
+            if (player.cd > 0) return;
+            player.cd = w.cd;
+            const pellets = w.id === 'shotgun' ? 3 : 1;
+            for (let i = 0; i < pellets; i++) {
+                const spread = pellets > 1 ? (i - 1) * 0.14 : 0;
+                world.bullets.push({
+                    x: player.x + player.w / 2 + player.dir * 16,
+                    y: player.y + player.h / 2,
+                    vx: player.dir * w.spd, vy: spread * 240,
+                    dmg: w.dmg, fromPlayer: true, life: 1.2, color: w.color
+                });
+            }
+        }
+
+        function update(dt) {
+            t += dt;
+            if (mode !== 'play' || !world) return;
+            player.cd = Math.max(0, player.cd - dt);
+            player.inv = Math.max(0, player.inv - dt);
+            jumpBuf = Math.max(0, jumpBuf - dt);
+
+            const dir = (input.right ? 1 : 0) - (input.left ? 1 : 0);
+            if (dir) player.dir = dir;
+            player.vx = dir * 290;
+            if (jumpBuf > 0 && player.jumps > 0) { player.vy = -560; player.jumps--; jumpBuf = 0; }
+            if (input.shoot) shoot();
+
+            const prevB = player.y + player.h;
+            player.vy = Math.min(820, player.vy + 1480 * dt);
+            player.x = Math.max(-60, player.x + player.vx * dt);
+            player.y += player.vy * dt;
+
+            for (const p of world.plats) {
+                if (player.vy >= 0 && player.x + player.w > p.x && player.x < p.x + p.w && prevB <= p.y + 16 && player.y + player.h >= p.y) {
+                    player.y = p.y - player.h; player.vy = 0; player.jumps = 2;
+                }
+            }
+            if (player.y > 760) { if (player.inv <= 0) startLevel(level); return; }
+
+            for (const c of world.coins) {
+                if (!c.taken && Math.hypot(player.x + 14 - c.x, player.y + 17 - c.y) < 26) {
+                    c.taken = true; save.gold += 20; persist(); refreshHud();
+                }
+            }
+            for (const e of world.enemies) {
+                if (!e.alive) continue;
+                e.x += e.vx * dt;
+                if (e.x < e.minX || e.x > e.maxX) e.vx *= -1;
+                if (hit(player, e)) {
+                    if (player.vy > 0 && prevB <= e.y + 16) { e.alive = false; player.vy = -450; save.gold += 30; persist(); refreshHud(); }
+                    else if (player.inv <= 0) { startLevel(level); return; }
+                }
+            }
+            const b = world.boss;
+            if (b && b.alive) {
+                b.x += b.vx * dt;
+                if (b.x < world.portal.x - 320 || b.x > world.portal.x - 90) b.vx *= -1;
+                b.cd -= dt;
+                if (b.cd <= 0) {
+                    b.cd = 1.6;
+                    world.bullets.push({ x: b.x, y: b.y + 40, vx: -300, vy: 0, dmg: 1, fromPlayer: false, life: 2.5, color: '#fb7185' });
+                }
+                if (hit(player, b)) {
+                    if (player.vy > 0 && prevB <= b.y + 24) { b.hp -= 2; player.vy = -500; if (b.hp <= 0) { b.alive = false; world.portal.open = true; save.gold += 200; persist(); refreshHud(); } }
+                    else if (player.inv <= 0) { startLevel(level); return; }
+                }
+            }
+            for (const bl of world.bullets) {
+                bl.x += bl.vx * dt; bl.y += bl.vy * dt; bl.life -= dt;
+                if (bl.life <= 0)
